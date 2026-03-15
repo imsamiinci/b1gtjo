@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>🦙 Deutsch Abenteuer B1 – Mit Fritz!</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pink:#ffb3c6;--yellow:#ffe066;--blue:#b3d9ff;--lav:#d4b3ff;
+  --green:#b3f0c8;--lime:#d4f5b3;--orange:#ffd4a3;--amber:#ffe8a3;
+  --brown:#d4b896;--beige:#f0e0c8;--mauve:#d4b3e8;--wine:#c8a0b8;
+  --steel:#c8d8e8;--navy:#a8b8d8;--gold:#ffd700;--cream:#ffecaa;
+  --red:#ffb3b3;--rose:#ffe8e8;
+  --white:#fff;--dark:#1a1a2e;--text:#2d2d4e;
+  --r:16px;--sh:0 8px 32px rgba(0,0,0,.15);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Nunito',sans-serif;
+  background:linear-gradient(135deg,#667eea,#764ba2 50%,#f093fb);
+  min-height:100vh;overflow-x:hidden;
+}
+
+/* ── BG PARTICLES ── */
+#bg-canvas{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5}
+
+/* ── LAYOUT ── */
+#app{position:relative;z-index:1;max-width:920px;margin:0 auto;padding:20px 14px 80px}
+
+/* ── SCREENS ── */
+.scr{display:none}
+.scr.on{display:block;animation:popIn .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes popIn{from{opacity:0;transform:scale(.88) translateY(24px)}to{opacity:1;transform:scale(1) translateY(0)}}
+
+/* ══ HOME ══ */
+.hero{
+  text-align:center;
+  background:rgba(255,255,255,.14);backdrop-filter:blur(24px);
+  border:1.5px solid rgba(255,255,255,.3);border-radius:28px;
+  padding:36px 22px 28px;margin-bottom:22px;
+  box-shadow:0 16px 48px rgba(0,0,0,.22);
+}
+.logo{font-family:'Fredoka One',cursive;font-size:clamp(2.2rem,6vw,3.6rem);color:#fff;
+  text-shadow:0 4px 20px rgba(0,0,0,.35);margin-bottom:4px}
+.logo-sub{font-size:1rem;color:rgba(255,255,255,.82);font-weight:700;margin-bottom:20px}
+
+.fritz-big{font-size:6.5rem;display:inline-block;cursor:pointer;
+  animation:alpakaBounce 2.5s ease-in-out infinite;
+  filter:drop-shadow(0 8px 22px rgba(0,0,0,.3));transition:transform .2s}
+.fritz-big:active{transform:scale(1.2)}
+@keyframes alpakaBounce{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-20px) rotate(4deg)}}
+
+.speech-bubble{
+  display:inline-block;background:#fff;border-radius:20px;
+  padding:10px 20px;font-size:.92rem;font-weight:700;color:var(--text);
+  position:relative;margin:10px auto 18px;box-shadow:0 4px 16px rgba(0,0,0,.12);
+  max-width:340px;
+}
+.speech-bubble::after{content:'';position:absolute;top:-14px;left:50%;transform:translateX(-50%);
+  border:8px solid transparent;border-bottom:8px solid #fff}
+
+.stat-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:18px}
+.stat-pill{
+  background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.3);
+  border-radius:999px;padding:8px 18px;font-size:.9rem;font-weight:800;color:#fff;
+  display:flex;align-items:center;gap:6px;backdrop-filter:blur(8px);
+}
+
+/* overall progress */
+.overall-prog{
+  background:rgba(255,255,255,.14);border-radius:24px;padding:16px 20px;margin-bottom:20px;
+  border:1.5px solid rgba(255,255,255,.18);
+}
+.op-top{display:flex;justify-content:space-between;align-items:center;
+  font-weight:800;color:#fff;font-size:.92rem;margin-bottom:8px}
+.op-track{height:18px;background:rgba(255,255,255,.18);border-radius:999px;overflow:hidden}
+.op-fill{
+  height:100%;border-radius:999px;
+  background:linear-gradient(90deg,#ffd700,#ff6b9d,#7c3aed);
+  transition:width .8s cubic-bezier(.34,1.56,.64,1);position:relative;
+}
+.op-fill::after{content:'';position:absolute;right:0;top:0;bottom:0;width:12px;
+  background:rgba(255,255,255,.5);border-radius:999px;animation:glow 1.4s ease-in-out infinite}
+@keyframes glow{0%,100%{opacity:.2}50%{opacity:.9}}
+
+/* ══ CHAPTER MAP ══ */
+.grp-sec{margin-bottom:26px}
+.grp-hd{
+  display:flex;align-items:center;gap:12px;border-radius:16px;
+  padding:12px 18px;margin-bottom:12px;border:2px solid transparent;
+  backdrop-filter:blur(8px);cursor:default;
+}
+.grp-icon{font-size:2rem}
+.grp-title{font-family:'Fredoka One',cursive;font-size:1.2rem;margin-bottom:1px}
+.grp-sub{font-size:.74rem;font-weight:600;opacity:.78}
+.grp-badge{margin-left:auto;font-size:.7rem;font-weight:800;
+  background:rgba(0,0,0,.15);border-radius:999px;padding:4px 12px;color:#fff}
+
+.chap-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+@media(max-width:560px){.chap-grid{grid-template-columns:repeat(2,1fr)}}
+
+.chap-card{
+  border-radius:15px;padding:13px 9px 11px;text-align:center;
+  cursor:pointer;transition:all .28s cubic-bezier(.34,1.56,.64,1);
+  position:relative;overflow:hidden;border:2.5px solid transparent;
+}
+.chap-card:hover:not(.locked){transform:translateY(-7px) scale(1.05);
+  box-shadow:0 14px 32px rgba(0,0,0,.28)}
+.chap-card.locked{opacity:.38;cursor:not-allowed;pointer-events:none;filter:grayscale(.7)}
+.chap-card.done{border-color:var(--gold)!important}
+.chap-card.done::after{content:'⭐';position:absolute;top:4px;right:7px;font-size:.85rem}
+.chap-card::before{content:'';position:absolute;top:-50%;left:-60%;width:50%;height:200%;
+  background:rgba(255,255,255,.22);transform:skewX(-20deg);transition:left .4s}
+.chap-card:hover:not(.locked)::before{left:130%}
+.cc-emoji{font-size:1.8rem;margin-bottom:3px}
+.cc-num{font-family:'Fredoka One',cursive;font-size:1rem;margin-bottom:1px}
+.cc-title{font-size:.66rem;font-weight:700;line-height:1.3}
+.cc-lock{font-size:1.1rem;margin-top:3px}
+.cc-score{font-size:.63rem;font-weight:800;margin-top:2px;opacity:.8}
+
+/* ══ GAME SCREEN ══ */
+.game-hd{
+  background:rgba(255,255,255,.13);backdrop-filter:blur(20px);
+  border:1.5px solid rgba(255,255,255,.22);border-radius:18px;
+  padding:12px 16px;margin-bottom:14px;
+  display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+}
+.back-btn{
+  background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.3);
+  color:#fff;border-radius:10px;padding:6px 13px;font-family:'Nunito',sans-serif;
+  font-size:.82rem;font-weight:800;cursor:pointer;
+  transition:all .2s;white-space:nowrap;
+}
+.back-btn:hover{background:rgba(255,255,255,.28)}
+.chap-badge{
+  font-family:'Fredoka One',cursive;font-size:.9rem;color:#fff;
+  background:rgba(0,0,0,.22);border-radius:999px;padding:5px 14px;white-space:nowrap;
+}
+.lives-row{display:flex;gap:2px;font-size:1.2rem;letter-spacing:1px}
+.heart{display:inline-block;transition:all .3s;line-height:1}
+.heart.breaking{animation:heartCrack .55s ease forwards}
+@keyframes heartCrack{
+  0%{transform:scale(1)}20%{transform:scale(1.35)}
+  60%{transform:scale(.5) rotate(-20deg)}100%{transform:scale(0);opacity:0}
+}
+.score-disp{margin-left:auto;font-weight:800;font-size:.95rem;color:var(--gold);
+  display:flex;align-items:center;gap:5px;white-space:nowrap}
+.lv-badge{
+  background:linear-gradient(135deg,var(--gold),#ffaa00);
+  border-radius:999px;padding:4px 13px;font-weight:900;font-size:.82rem;
+  color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.3);white-space:nowrap;
+}
+
+/* question progress strip */
+.q-strip{
+  background:rgba(255,255,255,.1);border-radius:12px;
+  padding:8px 16px;margin-bottom:12px;
+  display:flex;align-items:center;gap:10px;
+}
+.q-label{font-size:.78rem;font-weight:800;color:rgba(255,255,255,.8);white-space:nowrap}
+.q-dots{display:flex;gap:5px}
+.q-dot{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.22);transition:all .3s}
+.q-dot.ok{background:#4ade80}
+.q-dot.err{background:#f87171}
+.q-dot.cur{background:#fff;transform:scale(1.4)}
+
+/* Fritz in game */
+.fritz-row{display:flex;align-items:flex-start;gap:13px;margin-bottom:14px}
+.fritz-char{
+  font-size:3.4rem;flex-shrink:0;
+  filter:drop-shadow(0 4px 10px rgba(0,0,0,.2));
+  transition:all .35s cubic-bezier(.34,1.56,.64,1);
+}
+.fritz-char.jump{animation:fritzJump .5s cubic-bezier(.34,1.56,.64,1)}
+.fritz-char.sad{animation:fritzSad .5s ease}
+@keyframes fritzJump{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-30px) scale(1.12)}}
+@keyframes fritzSad{0%,100%{transform:rotate(0)}30%{transform:rotate(-18deg)}70%{transform:rotate(18deg)}}
+.fritz-say{
+  background:#fff;border-radius:14px;padding:9px 14px;
+  font-size:.83rem;font-weight:700;color:var(--text);
+  box-shadow:0 4px 14px rgba(0,0,0,.12);position:relative;
+  max-width:280px;line-height:1.45;
+}
+.fritz-say::before{content:'';position:absolute;left:-14px;top:16px;
+  border:8px solid transparent;border-right:8px solid #fff}
+
+/* Question Card */
+.q-card{
+  background:rgba(255,255,255,.93);border-radius:22px;
+  padding:22px 20px;margin-bottom:14px;box-shadow:var(--sh);
+  animation:slideIn .38s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes slideIn{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:translateX(0)}}
+.q-type{
+  display:inline-block;font-size:.65rem;font-weight:900;
+  text-transform:uppercase;letter-spacing:.08em;
+  border-radius:999px;padding:3px 12px;color:#fff;margin-bottom:10px;
+}
+.q-text{font-size:1.05rem;font-weight:700;color:var(--text);line-height:1.55;margin-bottom:16px}
+.q-hint{font-size:.78rem;color:#888;font-weight:600;margin-bottom:12px;font-style:italic}
+
+/* MC Options */
+.opts{display:flex;flex-direction:column;gap:9px}
+.opt{
+  background:#f0f4ff;border:2.5px solid #d0d8ff;
+  border-radius:14px;padding:12px 16px;
+  font-family:'Nunito',sans-serif;font-size:.93rem;font-weight:700;
+  color:var(--text);cursor:pointer;text-align:left;
+  transition:all .2s cubic-bezier(.34,1.56,.64,1);
+  display:flex;align-items:center;gap:10px;
+}
+.opt:hover:not(:disabled){border-color:#7c3aed;background:#ede9fe;transform:translateX(7px)}
+.opt.correct{border-color:#16a34a!important;background:#dcfce7!important;color:#14532d}
+.opt.wrong{border-color:#dc2626!important;background:#fee2e2!important;color:#7f1d1d;
+  animation:shakeOpt .35s ease}
+@keyframes shakeOpt{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.opt:disabled{cursor:default}
+.opt-letter{
+  width:28px;height:28px;border-radius:50%;background:rgba(124,58,237,.1);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.78rem;font-weight:900;flex-shrink:0;color:#7c3aed;
+}
+
+/* True/False */
+.tf-row{display:flex;gap:12px;justify-content:center;margin-top:6px}
+.tf-btn{
+  flex:1;max-width:180px;padding:16px;border-radius:16px;border:3px solid;
+  font-family:'Nunito',sans-serif;font-size:1.1rem;font-weight:900;cursor:pointer;
+  transition:all .22s cubic-bezier(.34,1.56,.64,1);
+}
+.tf-btn.true-btn{border-color:#16a34a;background:#f0fdf4;color:#16a34a}
+.tf-btn.false-btn{border-color:#dc2626;background:#fff5f5;color:#dc2626}
+.tf-btn:hover:not(:disabled){transform:scale(1.06);box-shadow:0 6px 20px rgba(0,0,0,.15)}
+.tf-btn:disabled{cursor:default}
+
+/* Fill */
+.wb{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.wc{
+  background:linear-gradient(135deg,#ede9fe,#ddd6fe);border:2px solid #c4b5fd;
+  border-radius:999px;padding:5px 13px;font-size:.83rem;font-weight:700;
+  color:#4c1d95;cursor:pointer;transition:all .2s cubic-bezier(.34,1.56,.64,1);
+}
+.wc:hover{transform:scale(1.09) translateY(-2px)}
+.wc.used{opacity:.28;pointer-events:none}
+.fill-box{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.fill-inp{
+  flex:1;min-width:140px;background:#f0f4ff;border:2.5px solid #d0d8ff;
+  border-radius:12px;padding:10px 14px;font-family:'Nunito',sans-serif;
+  font-size:.97rem;font-weight:700;color:var(--text);outline:none;
+  transition:border-color .2s;
+}
+.fill-inp:focus{border-color:#7c3aed}
+.fill-inp.correct{border-color:#16a34a;background:#dcfce7}
+.fill-inp.wrong{border-color:#dc2626;background:#fee2e2}
+
+/* Match */
+.match-wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:420px){.match-wrap{grid-template-columns:1fr}}
+.match-col{display:flex;flex-direction:column;gap:7px}
+.mi{
+  background:#f0f4ff;border:2.5px solid #d0d8ff;border-radius:12px;
+  padding:9px 13px;font-size:.85rem;font-weight:700;cursor:pointer;
+  text-align:center;transition:all .2s;color:var(--text);
+}
+.mi:hover{border-color:#7c3aed;background:#ede9fe}
+.mi.sel{border-color:#7c3aed;background:#ede9fe;color:#4c1d95}
+.mi.matched{border-color:#16a34a;background:#dcfce7;color:#14532d;cursor:default}
+.mi.err{border-color:#dc2626;background:#fee2e2;color:#7f1d1d;animation:shakeOpt .35s ease}
+
+/* Dialog fill */
+.dialog-fill{background:#f8f9ff;border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.dialog-line{display:flex;gap:8px;margin-bottom:9px;align-items:flex-start}
+.dl-av{font-size:1.5rem;flex-shrink:0;margin-top:2px}
+.dl-text{background:#fff;border-radius:10px;padding:7px 12px;font-size:.87rem;font-weight:600;
+  color:var(--text);line-height:1.45;box-shadow:0 2px 8px rgba(0,0,0,.07);flex:1}
+.dl-blank{
+  display:inline-block;min-width:80px;border-bottom:2.5px solid #7c3aed;
+  color:#7c3aed;font-weight:800;text-align:center;cursor:pointer;
+  transition:all .2s;
+}
+
+/* Buttons */
+.btn{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:12px 26px;border-radius:14px;border:none;
+  font-family:'Nunito',sans-serif;font-size:.97rem;font-weight:800;
+  cursor:pointer;transition:all .22s cubic-bezier(.34,1.56,.64,1);
+}
+.btn-purple{background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;
+  box-shadow:0 4px 20px rgba(124,58,237,.4)}
+.btn-purple:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 8px 28px rgba(124,58,237,.5)}
+.btn-green{background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff;box-shadow:0 4px 18px rgba(22,163,74,.4)}
+.btn-green:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(22,163,74,.5)}
+.btn-gray{background:#6b7280;color:#fff}
+.btn-ghost{background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.3);color:#fff}
+.btn-ghost:hover{background:rgba(255,255,255,.25);transform:translateY(-2px)}
+.btn:disabled{opacity:.42;cursor:not-allowed;transform:none!important}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+
+/* ══ FLASH OVERLAYS ══ */
+.flash{position:fixed;inset:0;pointer-events:none;z-index:9000;opacity:0;transition:opacity .18s}
+#fl-ok{background:rgba(74,222,128,.2)}
+#fl-err{background:rgba(239,68,68,.22)}
+.flash.on{opacity:1}
+
+/* Screen shake */
+@keyframes sShake{
+  0%,100%{transform:translateX(0)}15%{transform:translateX(-10px)}
+  45%{transform:translateX(10px)}70%{transform:translateX(-6px)}
+}
+.shake{animation:sShake .38s ease}
+
+/* ══ CONFETTI ══ */
+.cf{
+  position:fixed;top:-20px;pointer-events:none;z-index:9001;
+  border-radius:3px;
+  animation:cfFall var(--d,2s) ease-in var(--dl,0s) forwards;
+}
+@keyframes cfFall{
+  0%{transform:translateY(0) rotate(0) scaleX(1);opacity:1}
+  100%{transform:translateY(105vh) rotate(900deg) scaleX(.3);opacity:0}
+}
+
+/* ══ SCORE POP ══ */
+.spop{
+  position:fixed;pointer-events:none;z-index:9002;
+  font-family:'Fredoka One',cursive;font-size:2rem;
+  color:var(--gold);text-shadow:0 2px 8px rgba(0,0,0,.4);
+  animation:spopAnim 1.1s ease-out forwards;
+}
+@keyframes spopAnim{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-80px);opacity:0}}
+
+/* ══ TOAST ══ */
+.toast{
+  position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(60px);
+  border-radius:999px;padding:10px 24px;font-weight:800;font-size:.93rem;
+  color:#fff;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,.3);
+  transition:transform .32s cubic-bezier(.34,1.56,.64,1);pointer-events:none;white-space:nowrap;
+}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* ══ COMPLETE ══ */
+.complete-card{
+  background:rgba(255,255,255,.95);border-radius:28px;padding:34px 26px;
+  text-align:center;box-shadow:0 16px 48px rgba(0,0,0,.22);
+  animation:popIn .65s cubic-bezier(.34,1.56,.64,1);
+}
+.badge-big{font-size:5.5rem;animation:badgePop .7s cubic-bezier(.34,1.56,.64,1) .15s both}
+@keyframes badgePop{from{transform:scale(0) rotate(-20deg)}to{transform:scale(1) rotate(0)}}
+.comp-title{font-family:'Fredoka One',cursive;font-size:2rem;color:var(--dark);margin-bottom:6px}
+.comp-stats{display:flex;justify-content:center;gap:13px;flex-wrap:wrap;margin:16px 0}
+.cst{background:linear-gradient(135deg,#ede9fe,#ddd6fe);border-radius:14px;
+  padding:11px 18px;text-align:center;min-width:85px}
+.cst-v{font-family:'Fredoka One',cursive;font-size:1.75rem;color:#4c1d95;display:block}
+.cst-l{font-size:.68rem;font-weight:700;color:#7c3aed;text-transform:uppercase}
+
+/* ══ GAME OVER ══ */
+.go-card{
+  background:linear-gradient(135deg,#fef2f2,#fee2e2);border-radius:28px;
+  padding:34px 26px;text-align:center;box-shadow:0 16px 48px rgba(0,0,0,.22);
+  border:2px solid #fca5a5;
+}
+
+/* ══ GRAMMAR TIP BOX ══ */
+.grammar-tip{
+  background:linear-gradient(135deg,#fef3c7,#fde68a);
+  border:2px solid #f59e0b;border-radius:14px;
+  padding:11px 15px;margin-bottom:14px;
+  font-size:.82rem;font-weight:700;color:#78350f;
+  display:flex;gap:8px;align-items:flex-start;line-height:1.5;
+}
+.gt-icon{font-size:1.2rem;flex-shrink:0}
+
+/* Level up banner */
+.lv-banner{
+  position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);
+  background:linear-gradient(135deg,#7c3aed,#a855f7);
+  border-radius:24px;padding:28px 40px;text-align:center;z-index:9500;
+  color:#fff;font-family:'Fredoka One',cursive;
+  box-shadow:0 16px 60px rgba(124,58,237,.6);
+  animation:none;pointer-events:none;
+}
+.lv-banner.show{animation:lvPop .6s cubic-bezier(.34,1.56,.64,1) forwards,lvFade .4s ease 1.8s forwards}
+@keyframes lvPop{from{transform:translate(-50%,-50%) scale(0)}to{transform:translate(-50%,-50%) scale(1)}}
+@keyframes lvFade{from{opacity:1}to{opacity:0}}
+.lv-banner-title{font-size:2.8rem;margin-bottom:6px}
+.lv-banner-sub{font-size:1.1rem;opacity:.9}
+
+@media(max-width:480px){
+  .game-hd{gap:5px}
+  .q-text{font-size:.95rem}
+  .match-wrap{grid-template-columns:1fr}
+  .comp-stats{gap:8px}
+}
+</style>
+</head>
+<body>
+
+<!-- Flashes -->
+<div class="flash" id="fl-ok"></div>
+<div class="flash" id="fl-err"></div>
+<!-- Level up banner -->
+<div class="lv-banner" id="lv-banner">
+  <div class="lv-banner-title">🔰 LEVEL UP!</div>
+  <div class="lv-banner-sub" id="lv-banner-sub">Level 1 erreicht!</div>
+</div>
+<!-- Canvas for BG particles -->
+<canvas id="bg-canvas"></canvas>
+
+<div id="app">
+
+<!-- ───── HOME ───── -->
+<div id="s-home" class="scr on">
+  <div class="hero">
+    <div class="fritz-big" id="fritz-home" onclick="fritzTalk()">🦙</div>
+    <div class="speech-bubble" id="fritz-speech">Hallo! Ich bin Fritz das Alpaka! Bereit für B1? 🌟</div>
+    <h1 class="logo">Deutsch Abenteuer B1</h1>
+    <p class="logo-sub">📘 Aspekte neu B1 • 40 Kapitel • Gamified Learning</p>
+    <div class="stat-row">
+      <div class="stat-pill">🔰 Level <span id="h-lv">1</span></div>
+      <div class="stat-pill">⭐ <span id="h-sc">0</span> Punkte</div>
+      <div class="stat-pill">✅ <span id="h-dn">0</span>/40 Fertig</div>
+      <div class="stat-pill">❤️ <span id="h-lives">5</span> Leben</div>
+    </div>
+    <div class="overall-prog">
+      <div class="op-top">
+        <span>🗺️ Gesamtfortschritt</span>
+        <span id="op-pct">0%</span>
+      </div>
+      <div class="op-track"><div class="op-fill" id="op-fill" style="width:0%"></div></div>
+    </div>
+  </div>
+  <div id="map"></div>
+</div>
+
+<!-- ───── GAME ───── -->
+<div id="s-game" class="scr">
+  <div class="game-hd">
+    <button class="back-btn" onclick="goHome()">← Karte</button>
+    <span class="chap-badge" id="g-badge">Kapitel 1</span>
+    <div class="lives-row" id="g-lives">❤️❤️❤️❤️❤️</div>
+    <div class="score-disp">⭐<span id="g-sc">0</span></div>
+    <div class="lv-badge" id="g-lv">🔰 Lv.1</div>
+  </div>
+  <div class="q-strip">
+    <span class="q-label">Frage <span id="q-cur">1</span>/<span id="q-tot">5</span></span>
+    <div class="q-dots" id="q-dots"></div>
+  </div>
+  <div class="fritz-row">
+    <div class="fritz-char" id="fritz-char">🦙</div>
+    <div class="fritz-say" id="fritz-say">Viel Erfolg! 💪</div>
+  </div>
+  <div id="q-area"></div>
+</div>
+
+<!-- ───── COMPLETE ───── -->
+<div id="s-complete" class="scr">
+  <div class="complete-card">
+    <div class="badge-big" id="c-badge">🏅</div>
+    <h2 class="comp-title" id="c-title">Kapitel abgeschlossen!</h2>
+    <p style="color:#6b7280;font-weight:600;margin-bottom:4px" id="c-sub"></p>
+    <div class="comp-stats">
+      <div class="cst"><span class="cst-v" id="c-sc">0</span><span class="cst-l">Punkte</span></div>
+      <div class="cst"><span class="cst-v" id="c-ok">0</span><span class="cst-l">Richtig</span></div>
+      <div class="cst"><span class="cst-v" id="c-err">0</span><span class="cst-l">Falsch</span></div>
+      <div class="cst"><span class="cst-v" id="c-pct">0%</span><span class="cst-l">Genauigkeit</span></div>
+    </div>
+    <p style="font-size:3rem;margin:6px 0" id="c-fritz">🦙🎉</p>
+    <p style="font-weight:700;color:#7c3aed;margin-bottom:20px" id="c-msg"></p>
+    <div class="btn-row" style="justify-content:center">
+      <button class="btn btn-gray" onclick="goHome()">📚 Karte</button>
+      <button class="btn btn-green" id="next-btn" onclick="goNext()">▶️ Weiter</button>
+    </div>
+  </div>
+</div>
+
+<!-- ───── GAME OVER ───── -->
+<div id="s-go" class="scr">
+  <div class="go-card">
+    <p style="font-size:5rem;margin-bottom:12px">💔</p>
+    <h2 style="font-family:'Fredoka One',cursive;font-size:2.1rem;color:#dc2626;margin-bottom:8px">Keine Leben mehr!</h2>
+    <p style="color:#6b7280;font-weight:600">Fritz ist auch traurig... 🦙😢</p>
+    <p style="font-family:'Fredoka One',cursive;font-size:1.3rem;color:#dc2626;margin:16px 0">Aber du schaffst das beim nächsten Mal!</p>
+    <div class="btn-row" style="justify-content:center;margin-top:16px">
+      <button class="btn btn-purple" onclick="retryChap()">🔄 Nochmal</button>
+      <button class="btn btn-gray" onclick="goHome()">🗺️ Karte</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- #app -->
+
+<script>
+/* ════════════════════════════════════════════════
+   STATE
+   ════════════════════════════════════════════════ */
+let G={totalScore:0,level:1,lives:5,done:[],scores:{},badges:{}};
+let CUR=null,QI=0,ANSWERS=[],QANSWERED=false;
+let MS={lIdx:null,lVal:null,matched:new Set()};// match state
+
+/* ════════════════════════════════════════════════
+   GROUP THEMES
+   ════════════════════════════════════════════════ */
+const THEMES=[
+  {bg:'linear-gradient(135deg,#ffb3c6,#ffe066)',b:'#ff6b9d',t:'#7a1535'}, // G1 pink/yellow
+  {bg:'linear-gradient(135deg,#b3d9ff,#d4b3ff)',b:'#5b9bd5',t:'#1a3a6e'}, // G2 blue/lav
+  {bg:'linear-gradient(135deg,#b3f0c8,#d4f5b3)',b:'#2ecc71',t:'#145a32'}, // G3 green
+  {bg:'linear-gradient(135deg,#ffd4a3,#ffe8a3)',b:'#ff8c00',t:'#6b3500'}, // G4 orange
+  {bg:'linear-gradient(135deg,#d4b896,#f0e0c8)',b:'#8b6914',t:'#3d2b05'}, // G5 earth
+  {bg:'linear-gradient(135deg,#d4b3e8,#c8a0b8)',b:'#8b1a6b',t:'#3d0535'}, // G6 purple
+  {bg:'linear-gradient(135deg,#c8d8e8,#b8c8e0)',b:'#3a5a80',t:'#0d2035'}, // G7 steel
+  {bg:'linear-gradient(135deg,#c8d0e0,#a8b8d8)',b:'#1a2a6c',t:'#080f35'}, // G8 navy
+  {bg:'linear-gradient(135deg,#ffb3b3,#ffe8e8)',b:'#cc0000',t:'#550000'}, // G9 red
+  {bg:'linear-gradient(135deg,#ffd700,#ffecaa)',b:'#c47a00',t:'#5a3500'}, // G10 gold
+];
+
+const GINFO=[
+  {title:'Persönlichkeit & Kommunikation',icon:'👤',gram:'Wortstellung, N-Deklination'},
+  {title:'Wohnen, Berufe & Vergangenheit',icon:'🏠',gram:'Präteritum, Perfekt, Partizipien'},
+  {title:'Ernährung, Gesundheit & Bildung',icon:'🥗',gram:'Konjunktiv II, Dass-Sätze'},
+  {title:'Medien, Technik & Reisen',icon:'📺',gram:'Passiv, Relativsätze'},
+  {title:'Konsum, Umwelt & Natur',icon:'🌿',gram:'Adjektivdeklination, Infinitiv mit zu'},
+  {title:'Kunst, Kultur & Literatur',icon:'🎨',gram:'Genitiv, Genitiv-Präpositionen'},
+  {title:'Beruf, Bewerbung & formelle Sprache',icon:'💼',gram:'Indirekte Fragen, Finalsätze'},
+  {title:'Wissenschaft & Zukunft',icon:'🔬',gram:'Passiv alle Zeiten, Passiv+Modal'},
+  {title:'Gesellschaft & Demokratie',icon:'🏛️',gram:'Konjunktiv I, Partizip als Adj.'},
+  {title:'Deutschland, Europa & Welt',icon:'🌍',gram:'Nomen-Verb-Verbindungen'},
+];
+
+/* ════════════════════════════════════════════════
+   40 CHAPTERS – Complete Data
+   ════════════════════════════════════════════════ */
+const CH=[
+/* ═══ GRUPPE 1 ═══ */
+{id:1,g:1,e:'👤',t:'Ich bin...',s:'Sich vorstellen & Eigenschaften',
+badge:'🥇',tip:'💡 Wortstellung: Das Verb steht immer an 2. Stelle!',
+qs:[
+{tp:'mc',q:'Was ist die richtige Wortstellung im Hauptsatz?',
+ o:['Ich bin sehr kreativ.','Sehr kreativ ich bin.','Bin ich sehr kreativ.','Ich kreativ sehr bin.'],r:0},
+{tp:'fill',q:'Er ___ ein freundlicher und hilfsbereiter Mensch.',wb:['bin','bist','ist','sind'],r:'ist'},
+{tp:'mc',q:'Welches Adjektiv beschreibt jemanden, der immer pünktlich kommt?',
+ o:['spontan','zuverlässig','ängstlich','neugierig'],r:1},
+{tp:'tf',q:'"Morgenstund hat Gold im Mund." bedeutet: Früh aufstehen ist gut.',r:true},
+{tp:'match',q:'Ordne die Adjektive den Bedeutungen zu.',
+ L:['fleißig','geduldig','ehrlich','mutig'],R:['arbeitet viel','wartet ruhig','sagt Wahrheit','keine Angst'],
+ P:[[0,0],[1,1],[2,2],[3,3]]},
+{tp:'mc',q:'"Morgen fahre ich nach Berlin." – Das Verb steht an...',
+ o:['Position 1','Position 2','Position 3','am Ende'],r:1},
+]},
+{id:2,g:1,e:'😊',t:'Gefühle ausdrücken',s:'Emotionen auf Deutsch',
+badge:'🎭',tip:'💡 Ausdrücke: "Ich fühle mich..." / "Es macht mich... (wütend/froh)"',
+qs:[
+{tp:'mc',q:'Was bedeutet "Ich bin begeistert"?',
+ o:['Ich bin traurig','Ich bin sehr enthusiastisch','Ich bin nervös','Ich bin müde'],r:1},
+{tp:'tf',q:'"Ich bin am Boden" bedeutet: Ich bin sehr glücklich.',r:false},
+{tp:'fill',q:'Ich fühle ___ heute sehr glücklich!',wb:['mich','mir','mein','sich'],r:'mich'},
+{tp:'match',q:'Emotion – Ausdruck',L:['Freude','Trauer','Wut','Überraschung'],
+ R:['Ich freue mich!','Ich bin traurig.','Das macht mich wütend!','Das überrascht mich!'],P:[[0,0],[1,1],[2,2],[3,3]]},
+{tp:'mc',q:'"Es macht mich ___, wenn jemand lügt."',
+ o:['fröhlich','entspannt','wütend','neugierig'],r:2},
+{tp:'tf',q:'"Ich bin aus allen Wolken gefallen" bedeutet: Ich war sehr überrascht.',r:true},
+]},
+{id:3,g:1,e:'📞',t:'Kommunikation',s:'Telefon, E-Mail & Gespräche',
+badge:'📱',tip:'💡 Höflich: "Könnten Sie bitte..." / Formell: "Sehr geehrte..."',
+qs:[
+{tp:'mc',q:'Wie beginnt man ein formelles Telefonat?',
+ o:['Hey, was geht?','Guten Tag, hier spricht...','Hallo Leute!','Na?'],r:1},
+{tp:'fill',q:'___ Sie bitte langsamer sprechen?',wb:['Können','Könnten','Sollen','Wollen'],r:'Könnten'},
+{tp:'mc',q:'Wie endet eine formelle E-Mail?',
+ o:['Tschüss!','Bis bald!','Mit freundlichen Grüßen','Ciao!'],r:2},
+{tp:'tf',q:'"Ich rufe zurück" bedeutet: Ich werde später nochmal anrufen.',r:true},
+{tp:'match',q:'Situation – passende Formulierung',
+ L:['formell','informell','Bitte','Entschuldigung'],
+ R:['Sehr geehrte Damen...','Hey, wie läuft\'s?','Könnten Sie bitte...','Entschuldigen Sie bitte.'],
+ P:[[0,0],[1,1],[2,2],[3,3]]},
+{tp:'mc',q:'"Ich ___ gerne einen Termin vereinbaren."',
+ o:['würde','wäre','hätte','könnte'],r:0},
+]},
+{id:4,g:1,e:'📝',t:'N-Deklination',s:'Der Mensch → den Menschen',
+badge:'🎓',tip:'💡 N-Deklination: maskuline Nomen wie "der Mensch, der Kollege" → -en/-n (außer Nominativ!)',
+qs:[
+{tp:'mc',q:'Ich kenne ___ Kollegen sehr gut.',o:['der','den','dem','des'],r:1},
+{tp:'fill',q:'Das Büro ___ Studenten ist sehr groß.',wb:['des','dem','den','der'],r:'des'},
+{tp:'mc',q:'Ich helfe ___ Nachbarn beim Umzug.',o:['den','dem','des','der'],r:1},
+{tp:'mc',q:'Welches Nomen gehört zur N-Deklination?',
+ o:['der Tisch','der Mensch','das Kind','die Frau'],r:1},
+{tp:'tf',q:'Im Nominativ bekommt der "Präsident" eine Endung: "der Präsidenten".',r:false},
+{tp:'fill',q:'Der Arzt empfiehlt ___ Patienten Ruhe.',wb:['den','dem','des','der'],r:'dem'},
+]},
+
+/* ═══ GRUPPE 2 ═══ */
+{id:5,g:2,e:'🏠',t:'Wohnen & Wohnformen',s:'Haustypen & Mietleben',
+badge:'🏡',tip:'💡 Wohnformen: Einfamilienhaus, WG, Apartment, Reihenhaus, Penthouse',
+qs:[
+{tp:'mc',q:'Was ist eine "WG"?',o:['Wohngebäude','Wohngemeinschaft','Wochenendhaus','Wohngebiet'],r:1},
+{tp:'fill',q:'Er ___ seit drei Jahren in einer 2-Zimmer-Wohnung.',wb:['wohnt','lebt','bleibt','steht'],r:'wohnt'},
+{tp:'tf',q:'"Nebenkosten" sind Strom, Wasser und Heizung.',r:true},
+{tp:'match',q:'Wohnungstyp – Beschreibung',
+ L:['Einfamilienhaus','WG','Penthouse','Studio'],
+ R:['eine Familie allein','mehrere Mieter','oben im Hochhaus','1 Zimmer + Küche'],P:[[0,0],[1,1],[2,2],[3,3]]},
+{tp:'mc',q:'"Ich wohne ___ dritten Stock."',o:['in','im','an','auf'],r:1},
+{tp:'tf',q:'Eine "Kaution" bekommt man am Ende des Mietvertrags zurück.',r:true},
+]},
+{id:6,g:2,e:'💼',t:'Berufe & Karriere',s:'Stellenangebote & Arbeitsleben',
+badge:'🏆',tip:'💡 Berufsbezeichnungen: -er/-in (Lehrer/Lehrerin), Arzt/Ärztin',
+qs:[
+{tp:'mc',q:'Was ist ein "Lebenslauf"?',
+ o:['Ein Roman','Dokument mit beruflichem Werdegang','Ein Tagebuch','Eine Biografie'],r:1},
+{tp:'fill',q:'Ich ___ mich um die Stelle als Programmierer.',wb:['bewerbe','arbeite','stelle','biete'],r:'bewerbe'},
+{tp:'tf',q:'"Teilzeit arbeiten" bedeutet weniger als die volle Arbeitszeit.',r:true},
+{tp:'match',q:'Beruf – Tätigkeit',L:['Arzt/Ärztin','Lehrer/-in','Anwalt/Anwältin','Koch/Köchin'],
+ R:['Patienten behandeln','Schüler unterrichten','Recht vertreten','Essen zubereiten'],P:[[0,0],[1,1],[2,2],[3,3]]},
+{tp:'mc',q:'Was ist ein "Vorstellungsgespräch"?',
+ o:['Ein Test','Job-Interview','Eine Präsentation','Ein Kurs'],r:1},
+{tp:'tf',q:'"Festanstellung" bedeutet: ein unbefristetes Arbeitsverhältnis.',r:true},
+]},
+{id:7,g:2,e:'⏰',t:'Präteritum & Perfekt',s:'Vergangenheitsformen meistern',
+badge:'📜',tip:'💡 Perfekt (mündlich): "Ich habe gemacht / bin gegangen"\nPräteritum (schriftlich): "ich war, hatte, ging"',
+qs:[
+{tp:'mc',q:'Im Gespräch benutzt man meistens...',
+ o:['Präteritum','Perfekt','Plusquamperfekt','Futur'],r:1},
+{tp:'fill',q:'Gestern ___ ich ins Kino gegangen.',wb:['bin','habe','war','hatte'],r:'bin'},
+{tp:'mc',q:'"Er ___ sehr müde und schlief sofort ein." – Präteritum von "sein"',
+ o:['ist','war','wäre','sein'],r:1},
+{tp:'fill',q:'Sie ___ gestern einen Brief geschrieben.',wb:['ist','hat','hatte','war'],r:'hat'},
+{tp:'tf',q:'Das Verb "fahren" bildet das Perfekt mit "sein".',r:true},
+{tp:'mc',q:'Welches Verb ist unregelmäßig im Präteritum?',
+ o:['machen','lernen','kaufen','gehen'],r:3},
+]},
+{id:8,g:2,e:'🔤',t:'Partizip I & II',s:'Das lernende Kind & das gelernte Wort',
+badge:'📗',tip:'💡 Partizip I: Infinitiv + d (laufend)\nPartizip II: ge- + Stamm + t/en (gelaufen, gemacht)',
+qs:[
+{tp:'mc',q:'"Das ___ Kind schläft fest." (Partizip I von schlafen)',
+ o:['geschlafene','schlafende','schlief','schlafendes'],r:1},
+{tp:'fill',q:'Das Buch ist sehr gut ___ . (schreiben – Partizip II)',wb:['geschrieben','schreibend','schreibt','schrieb'],r:'geschrieben'},
+{tp:'tf',q:'Partizip I drückt eine laufende Aktion aus: "die singende Frau".',r:true},
+{tp:'mc',q:'"Das ___ Auto steht dort." (parken – Partizip II + Adjektivendung)',
+ o:['parkend','parkende','geparkte','geparkt'],r:2},
+{tp:'fill',q:'Die ___ Studenten warten auf den Professor. (lernen – Partizip I)',
+ wb:['gelernten','lernenden','lernend','gelernend'],r:'lernenden'},
+{tp:'mc',q:'Wie lautet Partizip II von "lesen"?',
+ o:['gelesen','gelest','liest','las'],r:0},
+]},
+
+/* ═══ GRUPPE 3 ═══ */
+{id:9,g:3,e:'🥗',t:'Essen & Ernährung',s:'Gesunde Lebensweise & Esskultur',
+badge:'🍎',tip:'💡 Ratschläge: "Man sollte..." / "Es ist gesund, viel Obst zu essen."',
+qs:[
+{tp:'mc',q:'Was bedeutet "ausgewogen ernähren"?',
+ o:['Nur Fleisch','Gesunde Nährstoffmischung','Nur Gemüse','Wenig essen'],r:1},
+{tp:'tf',q:'"Bio-Produkte" werden ohne chemische Pestizide angebaut.',r:true},
+{tp:'fill',q:'Man ___ täglich mindestens 2 Liter Wasser trinken.',wb:['sollte','würde','könnte','dürfte'],r:'sollte'},
+{tp:'match',q:'Nährstoff – Beispiel',L:['Kohlenhydrate','Eiweiß','Vitamine','Fette'],
+ R:['Brot, Nudeln','Fleisch, Fisch','Obst, Gemüse','Öl, Nüsse'],P:[[0,0],[1,1],[2,2],[3,3]]},
+{tp:'mc',q:'Was ist ein "Vegetarier"?',o:['Isst kein Fleisch','Isst nur Rohes','Isst alles','Isst kein Gemüse'],r:0},
+{tp:'tf',q:'"Veganer" essen keine tierischen Produkte – auch keine Milch.',r:true},
+]},
+{id:10,g:3,e:'🏥',t:'Körper & Gesundheit',s:'Krankheiten & Arztbesuche',
+badge:'💊',tip:'💡 Schmerzen: "Mir tut der Rücken weh." / "Ich habe Kopfschmerzen."',
+qs:[
+{tp:'mc',q:'"Mir tut ___ weh." – Sie meinen den Kopf.',o:['den Kopf','der Kopf','dem Kopf','des Kopfes'],r:1},
+{tp:'tf',q:'Ein "Rezept" beim Arzt ist ein Dokument für Medikamente.',r:true},
+{tp:'fill',q:'Ich ___ Fieber und muss zum Arzt.',wb:['habe','bin','fühle','mache'],r:'habe'},
+{tp:'match',q:'Symptom – Körperteil',L:['Kopfschmerzen','Bauchschmerzen','Halsschmerzen','Rückenschmerzen'],
+ R:['Kopf','Bauch','Hals','Rücken'],P:[[0,0],[1,1],[2,2],[3,3]]},
+{tp:'mc',q:'Was ist eine "Krankmeldung"?',
+ o:['Eine Rechnung','Ein Dokument für Krankheitsabwesenheit','Ein Medikament','Ein Krankenhausbett'],r:1},
+{tp:'tf',q:'Ein "Facharzt" ist ein Spezialist, z.B. Kardiologe oder Orthopäde.',r:true},
+]},
+{id:11,g:3,e:'🎒',t:'Schule & Bildung',s:'Das Bildungssystem in Deutschland',
+badge:'🎓',tip:'💡 DE-Schulweg: Grundschule → Haupt-/Real-/Gymnasium → Uni/Ausbildung',
+qs:[
+{tp:'mc',q:'Welche Schule bereitet aufs Abitur vor?',
+ o:['Hauptschule','Realschule','Gymnasium','Berufsschule'],r:2},
+{tp:'tf',q:'Das "duale Ausbildungssystem" kombiniert Betrieb und Berufsschule.',r:true},
+{tp:'fill',q:'Nach dem Abitur kann man an der ___ studieren.',
+ wb:['Universität','Grundschule','Gymnasium','Hauptschule'],r:'Universität'},
+{tp:'match',q:'Schulform – Abschluss',L:['Grundschule','Hauptschule','Realschule','Gymnasium'],
+ R:['Kein Abschluss','Hauptschulabschluss','Mittlere Reife','Abitur'],P:[[0,0],[1,1],[2,2],[3,3]]},
+{tp:'mc',q:'Was ist ein "Studiengang"?',
+ o:['Eine Studienreise','Ein Fach/Programm an der Uni','Ein Schulfach','Ein Kurs'],r:1},
+{tp:'tf',q:'In Deutschland ist die Schulpflicht in jedem Bundesland verschieden.',r:true},
+]},
+{id:12,g:3,e:'💭',t:'Konjunktiv II',s:'Wünsche, Träume & höfliche Bitten',
+badge:'✨',tip:'💡 Konjunktiv II: würde+Inf. ODER Kurzformen: wäre, hätte, könnte, sollte\n"Wenn ich reich wäre, würde ich reisen."',
+qs:[
+{tp:'mc',q:'"Ich ___ gerne nach Japan reisen." – Konjunktiv II',
+ o:['werde','würde','wäre','hätte'],r:1},
+{tp:'fill',q:'Wenn ich Zeit ___, würde ich mehr lesen.',wb:['wäre','würde','hätte','könnte'],r:'hätte'},
+{tp:'tf',q:'"Könnte" ist der Konjunktiv II von "können".',r:true},
+{tp:'mc',q:'"___ du mir bitte helfen?" – höfliche Bitte',
+ o:['Wirst','Könntest','Kannst','Sollst'],r:1},
+{tp:'fill',q:'Er ___ das gern tun, aber er hat keine Zeit.',wb:['würde','wird','hat','ist'],r:'würde'},
+{tp:'mc',q:'"An deiner Stelle ___ ich das nicht machen."',
+ o:['würde','wäre','hätte','könnte'],r:0},
+]},
+
+/* ═══ GRUPPE 4 ═══ */
+{id:13,g:4,e:'📺',t:'Medien & Nachrichten',s:'TV, Internet und Zeitungen',
+badge:'📡',tip:'💡 Passiv Präsens: "wird gelesen" / "wird gesendet"',
+qs:[
+{tp:'mc',q:'Was ist ein "Podcast"?',o:['Fernsehsender','Audio-Serie im Internet','Zeitung','Radio'],r:1},
+{tp:'fill',q:'Die Nachrichten ___ täglich um 20 Uhr gesendet. (Passiv)',wb:['werden','sind','haben','wurden'],r:'werden'},
+{tp:'tf',q:'"Fake News" sind absichtlich falsche oder irreführende Nachrichten.',r:true},
+{tp:'match',q:'Medientyp – Format',L:['Zeitung','Podcast','Blog','Dokumentation'],
+ R:['Gedruckte Nachrichten','Audio online','Persönliche Website','Sachfilm'],P:[[0,0],[1,1],[2,2],[3,3]]},
+{tp:'mc',q:'"Von wem ___ der Artikel geschrieben?" – Passiv Präteritum',
+ o:['wird','wurde','ist','hat'],r:1},
+{tp:'tf',q:'Ein "Abonnement" bedeutet: Man zahlt regelmäßig für Inhalte.',r:true},
+]},
+{id:14,g:4,e:'📱',t:'Soziale Medien',s:'Online-Kommunikation & Netzwerke',
+badge:'💬',tip:'💡 Relativsätze: "Das Foto, das ich gepostet habe..." (Relativpronomen nach Genus!)',
+qs:[
+{tp:'mc',q:'Was bedeutet "teilen" auf sozialen Medien?',
+ o:['Löschen','Mit anderen sichtbar machen','Fotografieren','Schreiben'],r:1},
+{tp:'fill',q:'Das Video, ___ ich hochgeladen habe, hat viele Likes.',wb:['das','der','die','dem'],r:'das'},
+{tp:'tf',q:'Ein "Influencer" hat viele Follower und beeinflusst Kaufentscheidungen.',r:true},
+{tp:'mc',q:'"Die Freundin, ___ ich täglich schreibe..." – Relativpronomen',
+ o:['der','die','das','dem'],r:1},
+{tp:'fill',q:'Er ___ jeden Tag ein Foto in seinen Kanal.',wb:['postet','schickt','gibt','macht'],r:'postet'},
+{tp:'mc',q:'"Datenschutz" bedeutet:',o:['Dateien speichern','Schutz persönlicher Daten','Schnelles Internet','Foto-Bearbeitung'],r:1},
+]},
+{id:15,g:4,e:'✈️',t:'Reisen & Hotel',s:'Am Flughafen & im Hotel',
+badge:'🌍',tip:'💡 Reisevokabular: einchecken, auschecken, stornieren, buchen, umsteigen',
+qs:[
+{tp:'mc',q:'Was macht man beim "Einchecken" im Hotel?',
+ o:['Zimmer verlassen','Zimmer übernehmen + Schlüssel holen','Essen bestellen','Koffer abgeben'],r:1},
+{tp:'fill',q:'Ich möchte ein Zimmer für zwei Nächte ___, bitte.',wb:['buchen','stornieren','verlassen','checken'],r:'buchen'},
+{tp:'tf',q:'"Handgepäck" darf man kostenlos ins Flugzeug mitnehmen.',r:true},
+{tp:'match',q:'Begriff – Bedeutung',L:['Abflug','Ankunft','Gate','Zoll'],
+ R:['Abfliegen','Landen','Boarding-Bereich','Gepäckkontrolle'],P:[[0,0],[1,1],[2,2],[3,3]]},
+{tp:'mc',q:'"Unser Flug ___ eine Stunde Verspätung."',o:['macht','hat','gibt','bringt'],r:1},
+{tp:'tf',q:'"Auschecken" bedeutet das Hotel verlassen und bezahlen.',r:true},
+]},
+{id:16,g:4,e:'🔗',t:'Relativsätze',s:'der, die, das, wo, was',
+badge:'🧩',tip:'💡 Relativpronomen = nach Genus des Bezugsworts!\nder Mann, der... / die Frau, die... / das Kind, das...',
+qs:[
+{tp:'mc',q:'"Das Buch, ___ ich lese, ist interessant."',o:['der','die','das','dem'],r:2},
+{tp:'fill',q:'Der Mann, ___ hier wohnt, ist Arzt.',wb:['der','die','das','dem'],r:'der'},
+{tp:'mc',q:'"Die Stadt, ___ ich lebe, ist schön." – Was passt?',o:['wo','der','das','dem'],r:0},
+{tp:'mc',q:'"Alles, ___ er sagt, ist wahr."',o:['das','was','dem','der'],r:1},
+{tp:'fill',q:'Die Studentin, ___ am besten schreibt, bekommt den Preis.',wb:['die','der','das','was'],r:'die'},
+{tp:'tf',q:'"Wo" kann als Relativpronomen für Orte stehen: "Die Stadt, wo ich wohne..."',r:true},
+]},
+
+/* ═══ GRUPPE 5 ═══ */
+{id:17,g:5,e:'🛍️',t:'Shopping & Konsum',s:'Einkaufen & Geld ausgeben',
+badge:'💰',tip:'💡 Adjektivdeklination nach bestimmtem Artikel (schwach):\nder schöne Rock / die neue Jacke / das alte Buch',
+qs:[
+{tp:'mc',q:'"Der ___ Pullover kostet 30 Euro." (rot, bestimmter Artikel)',
+ o:['roter','rote','roten','rotem'],r:1},
+{tp:'fill',q:'Mit ___ alten Computer kann ich nicht mehr arbeiten.',wb:['dem','den','des','der'],r:'dem'},
+{tp:'tf',q:'"Sonderangebot" bedeutet: ein zeitlich begrenzter, reduzierter Preis.',r:true},
+{tp:'mc',q:'"Ich kaufe nur ___ notwendigen Sachen." (bestimmter Artikel)',
+ o:['die','der','den','dem'],r:0},
+{tp:'fill',q:'Sie hat ein ___ Kleid gekauft. (schön, unbestimmter Artikel, neutral)',
+ wb:['schönes','schöne','schönen','schöner'],r:'schönes'},
+{tp:'mc',q:'Was ist ein "Rabatt"?',o:['Ein Aufpreis','Eine Preisminderung','Ein Bonus','Garantie'],r:1},
+]},
+{id:18,g:5,e:'🌿',t:'Umwelt & Klimaschutz',s:'Nachhaltigkeit & Natur',
+badge:'♻️',tip:'💡 Infinitiv mit zu: "Es ist wichtig, Energie zu sparen."\nNach: hoffen, versuchen, anfangen, aufhören + zu',
+qs:[
+{tp:'mc',q:'Was ist "erneuerbare Energie"?',
+ o:['Energie aus Kohle','Sonne, Wind, Wasser...','Energie aus Öl','Kernenergie'],r:1},
+{tp:'fill',q:'Es ist wichtig, Müll zu ___.',wb:['trennen','machen','kaufen','fahren'],r:'trennen'},
+{tp:'tf',q:'Der "CO₂-Ausstoß" ist eine der Hauptursachen des Klimawandels.',r:true},
+{tp:'match',q:'Umweltmaßnahme – Zweck',L:['Recycling','Carsharing','Solaranlage','Kompost'],
+ R:['Abfall wiederverwerten','Auto teilen','Sonnenenergie','Bioabfall verwerten'],P:[[0,0],[1,1],[2,2],[3,3]]},
+{tp:'mc',q:'"Es lohnt sich, ___ Produkte zu kaufen." (ökologisch, Pl.)',
+ o:['ökologische','ökologischen','ökologischer','ökologisches'],r:0},
+{tp:'tf',q:'"Treibhauseffekt" ist die Erwärmung der Erde durch Gase.',r:true},
+]},
+{id:19,g:5,e:'🌤️',t:'Wetter & Klima',s:'Klimawandel & Naturphänomene',
+badge:'🌈',tip:'💡 Wetter beschreiben: "Es ist sonnig/bewölkt/stürmisch."\nKlima: langfristige Durchschnittswerte',
+qs:[
+{tp:'mc',q:'Was ist eine "Hitzewelle"?',
+ o:['Eine große Meereswelle','Lange Periode mit hohen Temperaturen','Ein Gewitter','Winterstorm'],r:1},
+{tp:'tf',q:'Klimawandel und Wetter sind das Gleiche.',r:false},
+{tp:'fill',q:'Im Winter ___ es in den Bergen oft.',wb:['schneit','regnet','scheint','weht'],r:'schneit'},
+{tp:'match',q:'Wetter – Beschreibung',L:['sonnig','bewölkt','stürmisch','neblig'],
+ R:['Sonne scheint','Viele Wolken','Starker Wind','Schlechte Sicht'],P:[[0,0],[1,1],[2,2],[3,3]]},
+{tp:'mc',q:'Was ist ein "Unwetter"?',
+ o:['Schönes Wetter','Normales Wetter','Extremes, gefährliches Wetter','Bewölkung'],r:2},
+{tp:'tf',q:'Ein "Sturm" hat stärkere Winde als ein "Orkan".',r:false},
+]},
+{id:20,g:5,e:'🎯',t:'Infinitiv mit zu',s:'"Es ist wichtig, zu..."',
+badge:'🌟',tip:'💡 Infinitiv mit zu:\n• nach vielen Verben: versuchen, hoffen, anfangen...\n• nach Adjektiven: Es ist wichtig/schwer/toll...',
+qs:[
+{tp:'mc',q:'"Es ist notwendig, täglich Sport ___ treiben."',o:['zu','nicht','für','-'],r:0},
+{tp:'fill',q:'Er versucht, jeden Tag Deutsch ___ lernen.',wb:['zu','um','für','-'],r:'zu'},
+{tp:'mc',q:'Welcher Satz ist richtig?',
+ o:['Sie hofft zu kommen morgen.','Sie hofft, morgen zu kommen.','Sie hofft morgen kommen zu.','Sie hofft, kommen morgen.'],r:1},
+{tp:'tf',q:'Nach "müssen" und "können" kommt kein "zu".',r:true},
+{tp:'fill',q:'Es macht Spaß, Bücher ___ lesen.',wb:['zu','für','um','bei'],r:'zu'},
+{tp:'mc',q:'"Ich habe angefangen, ___ kochen." – Was fehlt?',o:['zu','für','um','das'],r:0},
+]},
+
+/* ═══ GRUPPE 6 ═══ */
+{id:21,g:6,e:'🎨',t:'Kunst & Kultur',s:'Musik, Theater & bildende Kunst',
+badge:'🎭',tip:'💡 Genitiv: "Das Werk des Künstlers" / Plural "der Künstler"',
+qs:[
+{tp:'match',q:'Kunstbereich – Kunstwerk',L:['Malerei','Musik','Theater','Literatur'],
+ R:['Gemälde','Symphonie','Bühnenstück','Roman'],P:[[0,0],[1,1],[2,2],[3,3]]},
+{tp:'mc',q:'Was ist eine "Vernissage"?',
+ o:['Ein Konzert','Eröffnung einer Kunstausstellung','Ein Theaterstück','Ein Museum'],r:1},
+{tp:'fill',q:'Das ___ des Malers wurde für eine Million Euro verkauft.',
+ wb:['Gemälde','Bild','Werk','Zeichnung'],r:'Gemälde'},
+{tp:'tf',q:'"Klassische Musik" bezeichnet Musik von Komponisten wie Mozart oder Beethoven.',r:true},
+{tp:'mc',q:'"Der Regisseur ___ das Stück sehr kreativ inszeniert."',o:['hat','ist','wurde','sein'],r:0},
+{tp:'tf',q:'Eine "Galerie" ist ein Ort, wo Kunstwerke ausgestellt werden.',r:true},
+]},
+{id:22,g:6,e:'📚',t:'Berühmte Künstler',s:'Goethe, Beethoven & Co.',
+badge:'🖼️',tip:'💡 Genitiv bei Eigennamen: "Goethes Faust" oder "der Faust von Goethe"',
+qs:[
+{tp:'mc',q:'Wer schrieb "Faust"?',o:['Schiller','Kafka','Goethe','Mozart'],r:2},
+{tp:'tf',q:'Ludwig van Beethoven war ein deutscher Komponist (1770–1827).',r:true},
+{tp:'fill',q:'Das Gemälde ___ van Goghs ist sehr berühmt.',wb:['von','des','der','dem'],r:'von'},
+{tp:'match',q:'Künstler – Fachbereich',L:['Goethe','Beethoven','Picasso','Kafka'],
+ R:['Dichtung','Klassik','Malerei','Literatur'],P:[[0,0],[1,1],[2,2],[3,3]]},
+{tp:'mc',q:'Was ist ein "Bestseller"?',o:['Teures Buch','Häufig verkauftes Buch','Altes Buch','Kurzes Buch'],r:1},
+{tp:'tf',q:'"Die Leiden des jungen Werthers" wurde von Goethe geschrieben.',r:true},
+]},
+{id:23,g:6,e:'🔑',t:'Der Genitiv',s:'Zugehörigkeit & Genitiv-Präpositionen',
+badge:'📖',tip:'💡 Genitiv:\n• maskulin/neutral: des + Nomen+(e)s\n• feminin/Plural: der + Nomen\nPräp: wegen, trotz, während, statt + Genitiv',
+qs:[
+{tp:'mc',q:'"Das Auto ___ Vaters ist neu." – Welcher Artikel?',o:['der','des','dem','den'],r:1},
+{tp:'fill',q:'___ des Regens blieb er zu Hause.',wb:['Trotz','Wegen','Während','Statt'],r:'Trotz'},
+{tp:'mc',q:'"Die Meinung ___ Lehrerin ist wichtig."',o:['des','der','dem','den'],r:1},
+{tp:'tf',q:'"Wegen" verlangt den Genitiv.',r:true},
+{tp:'fill',q:'Das Ende ___ Geschichte war überraschend.',wb:['der','des','dem','den'],r:'der'},
+{tp:'mc',q:'"Statt ___ Kaffees trank er Tee."',o:['dem','den','des','die'],r:2},
+]},
+{id:24,g:6,e:'🌐',t:'Kulturelle Unterschiede',s:'Kulturen verstehen & vergleichen',
+badge:'🤝',tip:'💡 Komparativ: größer als / genauso groß wie\nAusdrücke: "In Deutschland ist es üblich..."',
+qs:[
+{tp:'mc',q:'Was bedeutet "kulturelle Vielfalt"?',
+ o:['Alle sind gleich','Zusammenleben verschiedener Kulturen','Nur eine Kultur','Keine Kulturen'],r:1},
+{tp:'tf',q:'"Interkulturalität" meint den Dialog zwischen verschiedenen Kulturen.',r:true},
+{tp:'fill',q:'In Deutschland ist Pünktlichkeit ___ als in vielen anderen Ländern.',
+ wb:['wichtiger','mehr wichtig','am wichtigsten','wichtigste'],r:'wichtiger'},
+{tp:'mc',q:'"Diese Tradition ist genauso alt ___ die andere."',
+ o:['als','wie','dann','dass'],r:1},
+{tp:'match',q:'Kulturkonzept – Bedeutung',L:['Gastfreundschaft','Toleranz','Tradition','Integration'],
+ R:['Gäste willkommen','Andere akzeptieren','Alte Bräuche','Teil einer Gemeinschaft'],P:[[0,0],[1,1],[2,2],[3,3]]},
+{tp:'tf',q:'"Stereotyp" ist eine vereinfachte, oft falsche Meinung über eine Gruppe.',r:true},
+]},
+
+/* ═══ GRUPPE 7 ═══ */
+{id:25,g:7,e:'📄',t:'Bewerbung & Lebenslauf',s:'Professionell bewerben',
+badge:'🏅',tip:'💡 Indirekte Fragen: "Könnten Sie mir sagen, ob/wann/wie..."\nDas Verb geht ans Ende!',
+qs:[
+{tp:'mc',q:'Was gehört unbedingt in einen Lebenslauf?',
+ o:['Nur Name','Persönliche Daten, Bildung, Berufserfahrung','Nur Hobbys','Nur Foto'],r:1},
+{tp:'fill',q:'Ich bewerbe ___ für die ausgeschriebene Stelle.',wb:['mich','mir','sich','dich'],r:'mich'},
+{tp:'mc',q:'"Könnten Sie mir sagen, ___ das Gehalt ist?"',
+ o:['was','wie viel','wann','ob'],r:1},
+{tp:'tf',q:'Das "Anschreiben" ist der persönliche Brief, der zur Bewerbung gehört.',r:true},
+{tp:'fill',q:'Ich ___ gerne wissen, ab wann die Stelle frei ist.',wb:['würde','wäre','hätte','könnte'],r:'würde'},
+{tp:'mc',q:'"Bitte teilen Sie mir mit, ___ Sie verfügbar sind."',
+ o:['ob','dass','weil','wenn'],r:0},
+]},
+{id:26,g:7,e:'📧',t:'Formelle E-Mails',s:'Professionelle Korrespondenz',
+badge:'✉️',tip:'💡 Aufbau: Betreff → Anrede → Einleitung → Inhalt → Schluss → Grußformel',
+qs:[
+{tp:'mc',q:'Wie beginnt eine sehr formelle E-Mail?',
+ o:['Hey du!','Hallo Freund,','Sehr geehrte Damen und Herren,','Na du,'],r:2},
+{tp:'fill',q:'___ freundlichen Grüßen, – Ende einer formellen E-Mail',wb:['Mit','Durch','Von','Zu'],r:'Mit'},
+{tp:'tf',q:'"In Bezug auf Ihr Schreiben" bedeutet: Als Antwort auf Ihren Brief.',r:true},
+{tp:'mc',q:'"Ich ___ mich auf Ihre Antwort." (sich freuen)',o:['freue','werde freuen','hätte gefreut','bin gefreut'],r:0},
+{tp:'fill',q:'Bitte ___ Sie mich wissen, ob der Termin passt.',wb:['lassen','machen','geben','sagen'],r:'lassen'},
+{tp:'mc',q:'Welcher Ausdruck passt für eine formelle Anfrage?',
+ o:['Ich will das haben.','Ich würde gerne anfragen, ob...','Gib mir das!','Kannst du?'],r:1},
+]},
+{id:27,g:7,e:'❓',t:'Indirekte Fragen',s:'Höflich & indirekt fragen',
+badge:'🔍',tip:'💡 Ja/Nein-Frage → "ob": "Kommst du?" → "Ich frage, ob du kommst."\nW-Frage → w-Wort bleibt: "Wann kommst du?" → "Ich frage, wann du kommst."',
+qs:[
+{tp:'mc',q:'"Kannst du mir sagen, ___ er kommt?"',o:['ob','wenn','dass','weil'],r:0},
+{tp:'fill',q:'Ich weiß nicht, ___ das Büro ist.',wb:['wo','ob','dass','weil'],r:'wo'},
+{tp:'mc',q:'Richtige Wortstellung: "Ich frage mich, wann er ___"',
+ o:['kommt er','er kommt','kommen er','er kommen'],r:1},
+{tp:'tf',q:'Bei indirekten Fragen steht das Verb am Ende.',r:true},
+{tp:'fill',q:'Sie fragt sich, ___ er die Wahrheit sagt.',wb:['ob','wenn','dass','weil'],r:'ob'},
+{tp:'mc',q:'"Wann fängt der Film an?" → Indirekt:',
+ o:['Ich frage, wann der Film fängt an.','Ich frage, wann fängt der Film an.','Ich frage, wann der Film anfängt.','Ich frage wann anfängt der Film.'],r:2},
+]},
+{id:28,g:7,e:'🎯',t:'Finalsätze',s:'"um...zu" & "damit"',
+badge:'🏹',tip:'💡 GLEICHE Subjekte → "um...zu": Ich lerne, um Arbeit zu finden.\nVERSCHIEDENE Subjekte → "damit": Ich erkläre, damit sie verstehen.',
+qs:[
+{tp:'mc',q:'"Ich spare Geld, ___ ein neues Auto kaufen."',
+ o:['damit','um zu','damit ich','um ... zu'],r:3},
+{tp:'fill',q:'Er lernt Deutsch, ___ in Deutschland arbeiten zu können.',wb:['um','damit','für','wegen'],r:'um'},
+{tp:'mc',q:'Welcher Satz braucht "damit" (verschiedene Subjekte)?',
+ o:['Ich lerne, ... bestehen zu können.','Ich erkläre das, ... sie es verstehen.','Wir gehen früh, ... rechtzeitig zu sein.','Er übt, ... besser zu werden.'],r:1},
+{tp:'tf',q:'"Um...zu" kann nur benutzt werden, wenn Subjekt in beiden Sätzen gleich ist.',r:true},
+{tp:'fill',q:'Die Lehrerin spricht langsam, ___ die Schüler sie verstehen.',wb:['damit','um','für','wegen'],r:'damit'},
+{tp:'mc',q:'Was ist der Hauptunterschied zwischen "um...zu" und "damit"?',
+ o:['Kein Unterschied','um...zu = gleiches Subj.; damit = verschiedene','damit = gleiches Subj.','Beide = weil'],r:1},
+]},
+
+/* ═══ GRUPPE 8 ═══ */
+{id:29,g:8,e:'🔬',t:'Wissenschaft & Forschung',s:'Neue Entdeckungen & Experimente',
+badge:'🧪',tip:'💡 Passiv Präteritum: "Das Experiment wurde durchgeführt."\nwurde + Partizip II',
+qs:[
+{tp:'mc',q:'Was bedeutet "eine Hypothese aufstellen"?',
+ o:['Beweis finden','Eine zu testende Annahme formulieren','Experiment durchführen','Ergebnis präsentieren'],r:1},
+{tp:'fill',q:'Das Impfmittel ___ von Wissenschaftlern entwickelt. (Passiv Präteritum)',
+ wb:['wurde','wird','worden','war'],r:'wurde'},
+{tp:'tf',q:'Eine "Studie" ist eine systematische wissenschaftliche Untersuchung.',r:true},
+{tp:'mc',q:'"Das Ergebnis ___ vor einem Jahr veröffentlicht." (Passiv Perfekt)',
+ o:['wurde','worden ist','ist ... worden','hat ... worden'],r:2},
+{tp:'fill',q:'Neue Technologien ___ in der Industrie immer häufiger eingesetzt. (Passiv Präsens)',
+ wb:['werden','wurden','worden','sind'],r:'werden'},
+{tp:'mc',q:'Was macht ein "Forscher"?',
+ o:['Verkauft Produkte','Sucht nach neuem Wissen','Unterrichtet nur','Regiert das Land'],r:1},
+]},
+{id:30,g:8,e:'🤖',t:'Zukunftstechnologie',s:'KI, Roboter & digitale Welt',
+badge:'🚀',tip:'💡 Passiv mit Modalverben: "Das kann gelöst werden." / "Das muss beachtet werden."',
+qs:[
+{tp:'mc',q:'Was ist "Künstliche Intelligenz"?',
+ o:['Menschliches Gehirn','Computer, der denken & lernen kann','Ein Roboter','Internet 2.0'],r:1},
+{tp:'tf',q:'"Automatisierung" bedeutet: Aufgaben werden von Maschinen übernommen.',r:true},
+{tp:'fill',q:'In Zukunft ___ viele Jobs von Robotern übernommen werden.',wb:['werden','können','müssen','sollen'],r:'werden'},
+{tp:'match',q:'Technologie – Anwendung',L:['KI','3D-Druck','Virtual Reality','Blockchain'],
+ R:['Denken & lernen','Objekte drucken','Virtuelle Welten','Sichere Transaktionen'],P:[[0,0],[1,1],[2,2],[3,3]]},
+{tp:'mc',q:'"Das Problem ___ mithilfe von KI gelöst werden." (Passiv + Modal)',o:['kann','muss','soll','darf'],r:0},
+{tp:'tf',q:'"Algorithmus" ist eine Schritt-für-Schritt-Anleitung für Computer.',r:true},
+]},
+{id:31,g:8,e:'🔄',t:'Passiv – Alle Zeiten',s:'Präsens, Präteritum & Perfekt',
+badge:'⚙️',tip:'💡 Passiv:\n• Präsens: wird + P.II\n• Präteritum: wurde + P.II\n• Perfekt: ist + P.II + worden',
+qs:[
+{tp:'mc',q:'"Das Auto ___ gestern repariert." (Passiv Präteritum)',o:['wird','wurde','ist...worden','worden ist'],r:1},
+{tp:'fill',q:'Der Brief ___ bereits geschrieben worden. (Passiv Perfekt)',wb:['ist','hat','wurde','wird'],r:'ist'},
+{tp:'mc',q:'"Das Haus ___ gebaut." – Passiv Präsens',o:['wurde','worden ist','wird','ist'],r:2},
+{tp:'mc',q:'Aktiv: "Man baute die Brücke 1990." → Passiv Präteritum:',
+ o:['Die Brücke wird 1990 gebaut.','Die Brücke wurde 1990 gebaut.','Die Brücke ist 1990 gebaut worden.','Die Brücke war 1990 gebaut.'],r:1},
+{tp:'fill',q:'Der Roman ___ von Goethe geschrieben worden. (Perfekt)',wb:['ist','hat','wurde','wird'],r:'ist'},
+{tp:'tf',q:'Passiv Perfekt: ist/sind + Partizip II + worden.',r:true},
+]},
+{id:32,g:8,e:'🛠️',t:'Passiv mit Modalverben',s:'"muss gemacht werden"',
+badge:'🔧',tip:'💡 Modal + Passiv: muss/kann/darf/soll + Partizip II + werden\n"Das Formular muss ausgefüllt werden."',
+qs:[
+{tp:'mc',q:'"Das Formular ___ ausgefüllt werden." (Pflicht)',o:['kann','muss','darf','soll'],r:1},
+{tp:'fill',q:'Das Auto darf hier nicht ___ werden.',wb:['geparkt','parken','parkend','zu parken'],r:'geparkt'},
+{tp:'mc',q:'"Dieser Film ___ von Kindern nicht gesehen werden." (Verbot)',o:['muss','soll','darf','kann'],r:2},
+{tp:'mc',q:'Aktiv: "Jemand muss das Problem lösen." → Passiv:',
+ o:['Das Problem muss gelöst werden.','Das Problem muss gelöst sein.','Das Problem wird gelöst müssen.','Das Problem hat gelöst werden müssen.'],r:0},
+{tp:'fill',q:'Die Regel ___ von allen beachtet werden.',wb:['muss','kann','darf','soll'],r:'muss'},
+{tp:'tf',q:'Bei Passiv mit Modal steht das Modalverb in der finiten Form am Anfang des Prädikats.',r:true},
+]},
+
+/* ═══ GRUPPE 9 ═══ */
+{id:33,g:9,e:'🏛️',t:'Gesellschaft & Bürgerrechte',s:'Demokratie & Verantwortung',
+badge:'⚖️',tip:'💡 Konjunktiv I für indirekte Rede:\n"Er sagt, er sei Lehrer." / "Sie erklärt, sie habe Zeit."',
+qs:[
+{tp:'mc',q:'Was sind "Grundrechte"?',
+ o:['Regeln für Autos','Grundlegende Rechte aller Bürger','Steuergesetze','Schulregeln'],r:1},
+{tp:'fill',q:'In einer Demokratie ___ die Bürger ihre Vertreter.',wb:['wählen','wollen','brauchen','machen'],r:'wählen'},
+{tp:'tf',q:'"Meinungsfreiheit" bedeutet: Man darf frei seine Meinung äußern.',r:true},
+{tp:'match',q:'Grundrecht – Bedeutung',L:['Wahlrecht','Redefreiheit','Religionsfreiheit','Gleichberechtigung'],
+ R:['Wählen gehen','Frei sprechen','Religion wählen','Alle sind gleich'],P:[[0,0],[1,1],[2,2],[3,3]]},
+{tp:'mc',q:'"Das Recht, ___ seine eigene Meinung zu äußern."',o:['für','auf','um','durch'],r:1},
+{tp:'tf',q:'In Deutschland hat man ab 18 Jahren das aktive Wahlrecht.',r:true},
+]},
+{id:34,g:9,e:'🗳️',t:'Wahlen & Demokratie',s:'Das politische System Deutschlands',
+badge:'🏛️',tip:'💡 Konjunktiv I:\nsein → sei / haben → habe / kommen → komme\nFür indirekte Rede in formellen Texten!',
+qs:[
+{tp:'mc',q:'Wie oft findet die Bundestagswahl statt?',o:['Jedes Jahr','Alle 2 Jahre','Alle 4 Jahre','Alle 6 Jahre'],r:2},
+{tp:'fill',q:'Der Kandidat sagte, er ___ die beste Lösung. (Konjunktiv I von "haben")',
+ wb:['habe','hat','hätte','haben'],r:'habe'},
+{tp:'mc',q:'Was ist der "Bundestag"?',
+ o:['Die Regierung','Das Parlament Deutschlands','Das Bundesland','Die EU'],r:1},
+{tp:'tf',q:'Der Bundespräsident ist das Staatsoberhaupt Deutschlands.',r:true},
+{tp:'mc',q:'"Der Minister behauptete, das Gesetz ___ gerecht." (Konjunktiv I von "sein")',
+ o:['ist','war','sei','wäre'],r:2},
+{tp:'tf',q:'Deutschland hat 16 Bundesländer.',r:true},
+]},
+{id:35,g:9,e:'💬',t:'Konjunktiv I',s:'Indirekte Rede in Texten',
+badge:'📰',tip:'💡 Konjunktiv I zeigt: Man gibt etwas wieder, ohne es zu bestätigen!\n"Die Studie zeige, dass..." (in Zeitungen)',
+qs:[
+{tp:'mc',q:'"Der Zeuge sagte, er ___ nichts gesehen." (Konj. I von "haben")',
+ o:['hat','hatte','habe','hätte'],r:2},
+{tp:'fill',q:'Die Politikerin erklärte, sie ___ das Problem lösen. (Konj. I: wollen)',
+ wb:['wolle','will','wollte','wollen'],r:'wolle'},
+{tp:'tf',q:'Konjunktiv I wird hauptsächlich in Zeitungen und Nachrichten verwendet.',r:true},
+{tp:'mc',q:'"Der Arzt betonte, der Patient ___ sich erholen." (Konjunktiv I: müssen)',
+ o:['muss','müsste','müsse','musste'],r:2},
+{tp:'fill',q:'Er berichtete, er ___ kein Geld dabei. (haben → Konjunktiv I)',
+ wb:['habe','hätte','hatte','hat'],r:'habe'},
+{tp:'mc',q:'Warum "zeige" statt "zeigt" in Zeitungsberichten?',
+ o:['Fehler','Konjunktiv I für indirekte Wiedergabe','Zu formell','Vergangenheit'],r:1},
+]},
+{id:36,g:9,e:'📖',t:'Partizipien als Adjektive',s:'"der lesende Mann"',
+badge:'🌿',tip:'💡 Partizip I als Adj.: der lesende Mann (= der Mann, der liest)\nPartizip II als Adj.: das gelesene Buch (= das Buch, das gelesen wurde)',
+qs:[
+{tp:'mc',q:'"Der ___ Student hat bestanden." (lernen, Partizip I, mask. Nom.)',
+ o:['gelernter','lernende','lernender','gelernte'],r:1},
+{tp:'fill',q:'Das ___ Auto steht vor dem Haus. (parken, Partizip II, neutr. Nom.)',
+ wb:['geparktes','parkend','geparkte','geparkt'],r:'geparkte'},
+{tp:'tf',q:'Partizip I = laufende Aktion / Partizip II = abgeschlossene Aktion.',r:true},
+{tp:'mc',q:'"Die ___ Kinder spielen im Garten." (spielen, Partizip I, Plural)',
+ o:['spielende','gespielten','spielend','gespielende'],r:0},
+{tp:'fill',q:'Der ___ Schüler beantwortet alle Fragen. (vorbereiten, Part. II, mask. Nom.)',
+ wb:['vorbereitete','vorbereitende','vorbereiteten','vorbereiteter'],r:'vorbereitete'},
+{tp:'mc',q:'"Eine verlorene Handtasche" – Partizip II drückt aus:',
+ o:['Handtasche geht gerade verloren','Handtasche ist verloren gegangen','Handtasche wird suchen','Handtasche verliert sich'],r:1},
+]},
+
+/* ═══ GRUPPE 10 ═══ */
+{id:37,g:10,e:'🗺️',t:'Deutschland & Bundesländer',s:'Geografie & Landeskunde',
+badge:'🧭',tip:'💡 Nomen-Verb-Verbindungen: "eine Entscheidung treffen", "Abschied nehmen", "Kritik üben"',
+qs:[
+{tp:'mc',q:'Wie viele Bundesländer hat Deutschland?',o:['13','14','16','18'],r:2},
+{tp:'fill',q:'Berlin ist sowohl eine Stadt als auch ein ___ in Deutschland.',
+ wb:['Bundesland','Hauptstadt','Bundesstaat','Region'],r:'Bundesland'},
+{tp:'tf',q:'Der Rhein ist Deutschlands längster Fluss.',r:false},
+{tp:'match',q:'Bundesland – Merkmal',L:['Bayern','Berlin','Hamburg','NRW'],
+ R:['München & Alpen','Hauptstadt','Großer Hafen','Ruhrgebiet'],P:[[0,0],[1,1],[2,2],[3,3]]},
+{tp:'mc',q:'"Eine Entscheidung ___" – richtige NVV',o:['machen','tun','treffen','nehmen'],r:2},
+{tp:'fill',q:'Er nimmt von seinen Kollegen ___ nach dem letzten Arbeitstag.',
+ wb:['Abschied','Abschluss','Abfahrt','Abgang'],r:'Abschied'},
+]},
+{id:38,g:10,e:'🇪🇺',t:'Europa & die EU',s:'Europäische Union & Nachbarländer',
+badge:'⭐',tip:'💡 NVV weiter: "zur Verfügung stellen", "in Frage stellen", "Rücksicht nehmen"',
+qs:[
+{tp:'mc',q:'Wie viele EU-Mitgliedsstaaten gibt es (ca. 2024)?',o:['20','24','27','30'],r:2},
+{tp:'fill',q:'Der Euro ist die gemeinsame ___ der Eurozone.',
+ wb:['Währung','Sprache','Hauptstadt','Flagge'],r:'Währung'},
+{tp:'tf',q:'"In Frage stellen" bedeutet: etwas anzweifeln oder bezweifeln.',r:true},
+{tp:'mc',q:'"Das steht mir ___ Verfügung." – NVV',o:['in','zur','zum','auf'],r:1},
+{tp:'match',q:'Land – Hauptstadt',L:['Österreich','Frankreich','Schweiz','Polen'],
+ R:['Wien','Paris','Bern','Warschau'],P:[[0,0],[1,1],[2,2],[3,3]]},
+{tp:'fill',q:'Viele Länder haben ihre Grenzen ___ Schengen-Abkommen geöffnet.',
+ wb:['wegen','dank','trotz','statt'],r:'dank'},
+]},
+{id:39,g:10,e:'🤝',t:'Nomen-Verb-Verbindungen',s:'Feste Ausdrücke meistern',
+badge:'💎',tip:'💡 NVV sind feste Kombinationen: lernen = "Kenntnisse erwerben"\nBei NVV hat das Verb oft keine direkte Bedeutung!',
+qs:[
+{tp:'match',q:'NVV – vervollständigen',L:['eine Rolle','Rücksicht','Abschied','Kontakt'],
+ R:['spielen','nehmen','nehmen','aufnehmen'],P:[[0,0],[1,1],[2,2],[3,3]]},
+{tp:'fill',q:'Sie nimmt immer ___ auf ältere Menschen.',wb:['Rücksicht','Interesse','Abschied','Kontakt'],r:'Rücksicht'},
+{tp:'mc',q:'"Eine wichtige Rolle ___" – welches Verb?',o:['machen','haben','spielen','nehmen'],r:2},
+{tp:'mc',q:'"Zur Verfügung ___" – welches Verb?',o:['kommen','geben','stehen','machen'],r:2},
+{tp:'fill',q:'Der Experte hat einen wichtigen Beitrag ___ .',wb:['geleistet','gemacht','gehabt','genommen'],r:'geleistet'},
+{tp:'mc',q:'"In Betracht ___" – welches Verb?',o:['nehmen','machen','stellen','kommen'],r:0},
+]},
+{id:40,g:10,e:'👑',t:'⚡ FINAL BOSS!',s:'Alle Themen – Das große Finale!',
+badge:'🏆',tip:'🎉 Du hast das gesamte B1-Material durchgearbeitet! Fritz ist mega-stolz auf dich!',
+qs:[
+{tp:'mc',q:'Passiv Perfekt: "Das Buch ___ veröffentlicht worden."',
+ o:['hat','wurde','ist','war'],r:2},
+{tp:'fill',q:'Er sagte, er ___ kein Interesse. (Konjunktiv I: haben)',
+ wb:['habe','hätte','hatte','hat'],r:'habe'},
+{tp:'mc',q:'"Ich lerne Deutsch, ___ in Deutschland arbeiten zu können."',
+ o:['damit','um','für','wegen'],r:1},
+{tp:'mc',q:'"Die ___ Studenten bekommen ein Stipendium." (fleißig, Part.I, Pl.)',
+ o:['geflissene','fleißigen','fleißige','fleißigste'],r:1},
+{tp:'fill',q:'Wegen ___ schlechten Wetters blieben sie zu Hause.',wb:['des','dem','den','der'],r:'des'},
+{tp:'mc',q:'"Der Mann, ___ mir geholfen hat, war freundlich."',
+ o:['das','die','der','dem'],r:2},
+{tp:'mc',q:'N-Deklination: "Das ist die Meinung ___ Präsidenten."',
+ o:['der','des','dem','den'],r:1},
+]},
+];
+
+/* ════════════════════════════════════════════════
+   FRITZ SAYINGS
+   ════════════════════════════════════════════════ */
+const F_TIPS=['Lies die Frage zweimal! 🔍','Vertrau deinem Bauchgefühl! 💡',
+  'Verb ans Ende im Nebensatz! 📝','Du machst das super! ⭐','Grammatik ≠ Angst! 🎯',
+  'Denk ans Genus! 🔤','Konzentration! Du schaffst das! 💪'];
+const F_OK=['Fantastisch! 🎉','Super gemacht! ⭐','Wunderbar! 🌟','Genau richtig! 🎯','Ausgezeichnet! 🏆','Perfekt! ✨'];
+const F_ERR=['Nicht schlimm! Weiter! 💪','Beim nächsten Mal! 🙂','Das war knapp!','Lernen gehört dazu! 📚','Kopf hoch! 🦙'];
+const F_HOME=['Bereit für B1? Los! 🌟','Heute wird Deutsch gelernt! 📚','Fritz glaubt an dich! 💪',
+  'Jeden Tag ein bisschen! ⭐','Übung macht den Meister! 🎓','Fehler sind Lernchancen! 🌱'];
+let fhi=0;
+
+/* ════════════════════════════════════════════════
+   SAVE / LOAD
+   ════════════════════════════════════════════════ */
+function save(){try{localStorage.setItem('b1_g',JSON.stringify(G));}catch(e){}}
+function load(){try{const s=localStorage.getItem('b1_g');if(s)Object.assign(G,JSON.parse(s));}catch(e){}}
+
+/* ════════════════════════════════════════════════
+   INIT
+   ════════════════════════════════════════════════ */
+function init(){
+  initCanvas();
+  load();
+  buildMap();
+  updateHomeUI();
+  show('home');
+}
+
+/* BG Canvas */
+function initCanvas(){
+  const c=document.getElementById('bg-canvas');
+  const ctx=c.getContext('2d');
+  let W,H,pts=[];
+  function resize(){W=c.width=innerWidth;H=c.height=innerHeight;pts=[];
+    for(let i=0;i<70;i++)pts.push({x:Math.random()*W,y:Math.random()*H,
+      r:Math.random()*2+.5,vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4,
+      a:Math.random()});}
+  window.addEventListener('resize',resize);resize();
+  (function loop(){
+    ctx.clearRect(0,0,W,H);
+    pts.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;p.a+=.01;
+      if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(255,255,255,${.4+Math.sin(p.a)*.3})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(loop);
+  })();
+}
+
+/* ════════════════════════════════════════════════
+   SCREEN
+   ════════════════════════════════════════════════ */
+function show(id){
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));
+  const el=document.getElementById('s-'+id);
+  if(el){el.classList.add('on');window.scrollTo(0,0);}
+}
+
+/* ════════════════════════════════════════════════
+   BUILD MAP
+   ════════════════════════════════════════════════ */
+function buildMap(){
+  const map=document.getElementById('map');map.innerHTML='';
+  for(let g=1;g<=10;g++){
+    const th=THEMES[g-1];
+    const gi=GINFO[g-1];
+    const gChaps=CH.filter(c=>c.g===g);
+    const doneCnt=gChaps.filter(c=>G.done.includes(c.id)).length;
+    const sec=document.createElement('div');sec.className='grp-sec';
+    sec.innerHTML=`
+      <div class="grp-hd" style="background:${th.bg};border-color:${th.b}">
+        <span class="grp-icon">${gi.icon}</span>
+        <div>
+          <div class="grp-title" style="color:${th.t}">${gi.title}</div>
+          <div class="grp-sub" style="color:${th.t}">📚 ${gi.gram}</div>
+        </div>
+        <div class="grp-badge">${doneCnt}/4 ✓</div>
+      </div>
+      <div class="chap-grid">${gChaps.map(ch=>{
+        const done=G.done.includes(ch.id);
+        const locked=ch.id>1 && !G.done.includes(ch.id-1);
+        const sc=G.scores[ch.id]||0;
+        return `<div class="chap-card ${done?'done':''} ${locked?'locked':''}"
+          style="background:${th.bg};border-color:${th.b}"
+          onclick="startChap(${ch.id})">
+          <div class="cc-emoji">${ch.e}</div>
+          <div class="cc-num" style="color:${th.t}">Kap.${ch.id}</div>
+          <div class="cc-title" style="color:${th.t}">${ch.t}</div>
+          ${locked?'<div class="cc-lock">🔒</div>':''}
+          ${done?`<div class="cc-score" style="color:${th.t}">${sc} Pkt</div>`:''}
+        </div>`;
+      }).join('')}</div>
+    `;
+    map.appendChild(sec);
+  }
+}
+
+function updateHomeUI(){
+  document.getElementById('h-lv').textContent=G.level;
+  document.getElementById('h-sc').textContent=G.totalScore;
+  document.getElementById('h-dn').textContent=G.done.length;
+  document.getElementById('h-lives').textContent=G.lives;
+  const pct=Math.round(G.done.length/40*100);
+  document.getElementById('op-fill').style.width=pct+'%';
+  document.getElementById('op-pct').textContent=pct+'%';
+}
+
+/* Fritz talk on home */
+function fritzTalk(){
+  document.getElementById('fritz-speech').textContent=F_HOME[fhi%F_HOME.length];
+  fhi++;
+  const f=document.getElementById('fritz-home');
+  f.style.animation='none';void f.offsetWidth;
+  f.style.animation='alpakaBounce 2.5s ease-in-out infinite';
+}
+
+/* ════════════════════════════════════════════════
+   START CHAPTER
+   ════════════════════════════════════════════════ */
+function startChap(id){
+  CUR=CH.find(c=>c.id===id);
+  if(!CUR)return;
+  QI=0;ANSWERS=[];G.lives=5;
+  show('game');
+  renderGameHd();
+  renderQ();
+}
+function goHome(){buildMap();updateHomeUI();show('home');}
+function retryChap(){if(CUR)startChap(CUR.id);}
+function goNext(){
+  const nid=CUR?CUR.id+1:null;
+  const n=nid?CH.find(c=>c.id===nid):null;
+  if(n&&G.done.includes(n.id-1))startChap(n.id);
+  else goHome();
+}
+
+/* ════════════════════════════════════════════════
+   GAME HEADER
+   ════════════════════════════════════════════════ */
+function renderGameHd(){
+  document.getElementById('g-badge').textContent=`${CUR.e} Kap.${CUR.id}: ${CUR.t}`;
+  document.getElementById('g-sc').textContent=G.totalScore;
+  document.getElementById('g-lv').textContent=`🔰 Lv.${G.level}`;
+  // lives
+  let lh='';
+  for(let i=0;i<5;i++)lh+=`<span class="heart" id="hrt-${i}">${i<G.lives?'❤️':'🖤'}</span>`;
+  document.getElementById('g-lives').innerHTML=lh;
+  // dots
+  const qs=CUR.qs;
+  let dh='';
+  for(let i=0;i<qs.length;i++){
+    let cls='q-dot';
+    if(i<ANSWERS.length)cls+=' '+(ANSWERS[i]?'ok':'err');
+    else if(i===QI)cls+=' cur';
+    dh+=`<div class="${cls}"></div>`;
+  }
+  document.getElementById('q-dots').innerHTML=dh;
+  document.getElementById('q-cur').textContent=QI+1;
+  document.getElementById('q-tot').textContent=qs.length;
+}
+
+/* ════════════════════════════════════════════════
+   RENDER QUESTION
+   ════════════════════════════════════════════════ */
+function renderQ(){
+  QANSWERED=false;
+  MS={lIdx:null,lVal:null,matched:new Set()};
+  if(QI>=CUR.qs.length){finishChap();return;}
+  const q=CUR.qs[QI];
+  const th=THEMES[CUR.g-1];
+  // Fritz tip
+  const tip=q.hint||(Math.random()<.35?CUR.tip:F_TIPS[Math.floor(Math.random()*F_TIPS.length)]);
+  document.getElementById('fritz-say').textContent=tip||F_TIPS[0];
+  document.getElementById('fritz-char').textContent='🦙';
+  const typeLabel={mc:'Multiple Choice',fill:'Lückentext',tf:'Richtig oder Falsch?',match:'Zuordnung'}[q.tp]||'Aufgabe';
+  const area=document.getElementById('q-area');
+  let html=`
+    <div class="grammar-tip"><span class="gt-icon">💡</span><span>${CUR.tip}</span></div>
+    <div class="q-card">
+      <span class="q-type" style="background:${th.b}">${typeLabel}</span>
+      <div class="q-text">${q.q}</div>
+  `;
+  if(q.hint)html+=`<div class="q-hint">💡 ${q.hint}</div>`;
+
+  if(q.tp==='mc'){
+    html+=`<div class="opts">`;
+    const letters=['A','B','C','D'];
+    q.o.forEach((o,i)=>html+=`<button class="opt" id="opt${i}" onclick="answerMC(${i})" ><span class="opt-letter">${letters[i]}</span>${o}</button>`);
+    html+=`</div>`;
+  }
+  else if(q.tp==='tf'){
+    html+=`<div class="tf-row">
+      <button class="tf-btn true-btn" onclick="answerTF(true)">✅ Richtig</button>
+      <button class="tf-btn false-btn" onclick="answerTF(false)">❌ Falsch</button>
+    </div>`;
+  }
+  else if(q.tp==='fill'){
+    html+=`<div class="wb">${q.wb.map((w,i)=>`<span class="wc" id="wc${i}" onclick="pickWord('${w.replace(/'/g,"\\'")}',${i})">${w}</span>`).join('')}</div>
+    <div class="fill-box">
+      <input class="fill-inp" id="finp" type="text" placeholder="Antwort eingeben..." autocomplete="off" onkeydown="if(event.key==='Enter')checkFill()">
+      <button class="btn btn-purple" onclick="checkFill()">✅ Prüfen</button>
+    </div>`;
+  }
+  else if(q.tp==='match'){
+    const shuffled=shuffleArr([...q.R]);
+    const rMap={}; // origIdx for each displayed item
+    shuffled.forEach((v,di)=>{const oi=q.R.indexOf(v);rMap[di]=oi;});
+    html+=`<div class="match-wrap">
+      <div class="match-col" id="mL">${q.L.map((l,i)=>`<div class="mi" id="mL${i}" onclick="mSelectL(${i},'${l.replace(/'/g,"\\'")}')"><b>${String.fromCharCode(65+i)}.</b> ${l}</div>`).join('')}</div>
+      <div class="match-col" id="mR">${shuffled.map((r,di)=>`<div class="mi" id="mR${rMap[di]}" onclick="mSelectR(${rMap[di]})">${r}</div>`).join('')}</div>
+    </div>`;
+  }
+  html+=`</div>`;
+  area.innerHTML=html;
+  renderGameHd();
+}
+
+function shuffleArr(a){for(let i=a.length-1;i>0;i--){const j=0|Math.random()*(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+/* ════════════════════════════════════════════════
+   ANSWER HANDLERS
+   ════════════════════════════════════════════════ */
+function answerMC(idx){
+  if(QANSWERED)return;
+  QANSWERED=true;
+  const q=CUR.qs[QI];
+  document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+  const ok=(idx===q.r);
+  document.getElementById('opt'+idx).classList.add(ok?'correct':'wrong');
+  if(!ok)document.getElementById('opt'+q.r).classList.add('correct');
+  handleAns(ok);
+}
+function answerTF(val){
+  if(QANSWERED)return;
+  QANSWERED=true;
+  const q=CUR.qs[QI];
+  document.querySelectorAll('.tf-btn').forEach(b=>b.disabled=true);
+  handleAns(val===q.r);
+}
+function pickWord(w,i){
+  const inp=document.getElementById('finp');if(!inp||QANSWERED)return;
+  inp.value=w;
+  document.querySelectorAll('.wc').forEach(c=>c.classList.remove('used'));
+  document.getElementById('wc'+i).classList.add('used');
+}
+function checkFill(){
+  if(QANSWERED)return;
+  const q=CUR.qs[QI];
+  const inp=document.getElementById('finp');
+  const val=(inp.value||'').trim().toLowerCase();
+  const ok=val===q.r.toLowerCase();
+  QANSWERED=true;
+  inp.classList.add(ok?'correct':'wrong');inp.disabled=true;
+  handleAns(ok);
+}
+
+// Match
+function mSelectL(idx,val){
+  if(MS.matched.has('l'+idx))return;
+  document.querySelectorAll('#mL .mi').forEach(el=>{if(!el.classList.contains('matched'))el.classList.remove('sel')});
+  MS.lIdx=idx;MS.lVal=val;
+  document.getElementById('mL'+idx).classList.add('sel');
+}
+function mSelectR(oIdx){
+  if(MS.matched.has('r'+oIdx)||MS.lIdx===null)return;
+  const q=CUR.qs[QI];
+  const ok=q.P.some(p=>p[0]===MS.lIdx&&p[1]===oIdx);
+  const le=document.getElementById('mL'+MS.lIdx);
+  const re=document.getElementById('mR'+oIdx);
+  if(ok){
+    le.classList.remove('sel');le.classList.add('matched');
+    re.classList.add('matched');
+    MS.matched.add('l'+MS.lIdx);MS.matched.add('r'+oIdx);
+    showToast('✅ +10 ⭐','#16a34a');
+    G.totalScore+=5;document.getElementById('g-sc').textContent=G.totalScore;
+    MS.lIdx=null;MS.lVal=null;
+    if(MS.matched.size===q.P.length*2){QANSWERED=true;handleAns(true);}
+  } else {
+    le.classList.add('err');re.classList.add('err');
+    setTimeout(()=>{le.classList.remove('err','sel');re.classList.remove('err');},700);
+    // partial wrong — lose half heart visually
+    showToast('❌ Nochmal!','#dc2626');
+    MS.lIdx=null;MS.lVal=null;
+  }
+}
+
+/* ════════════════════════════════════════════════
+   HANDLE ANSWER
+   ════════════════════════════════════════════════ */
+function handleAns(ok){
+  ANSWERS.push(ok);
+  const fc=document.getElementById('fritz-char');
+  if(ok){
+    fc.className='fritz-char jump';
+    document.getElementById('fritz-say').textContent=F_OK[Math.floor(Math.random()*F_OK.length)];
+    flashOK();confetti(28);
+    G.totalScore+=10;
+    scorePopup();
+    document.getElementById('g-sc').textContent=G.totalScore;
+    // Level check
+    const nl=Math.floor(G.totalScore/150)+1;
+    if(nl>G.level){G.level=nl;showLvUp(nl);}
+  } else {
+    fc.className='fritz-char sad';
+    document.getElementById('fritz-say').textContent=F_ERR[Math.floor(Math.random()*F_ERR.length)];
+    flashErr();
+    G.lives--;
+    const hEl=document.getElementById('hrt-'+(G.lives));
+    if(hEl){hEl.classList.add('breaking');setTimeout(()=>hEl.textContent='🖤',500);}
+    if(G.lives<=0){save();setTimeout(()=>show('go'),900);return;}
+  }
+  save();
+  setTimeout(()=>{
+    fc.className='fritz-char';
+    QI++;renderQ();
+  },1100);
+}
+
+/* ════════════════════════════════════════════════
+   FINISH CHAPTER
+   ════════════════════════════════════════════════ */
+function finishChap(){
+  const ok=ANSWERS.filter(Boolean).length;
+  const err=ANSWERS.length-ok;
+  const pct=Math.round(ok/ANSWERS.length*100);
+  const sc=ok*10+20;
+  if(!G.done.includes(CUR.id))G.done.push(CUR.id);
+  if(!G.scores[CUR.id]||G.scores[CUR.id]<sc)G.scores[CUR.id]=sc;
+  G.badges=G.badges||{};G.badges[CUR.id]=CUR.badge;
+  G.totalScore+=20;save();
+  document.getElementById('c-badge').textContent=CUR.badge;
+  document.getElementById('c-title').textContent=`Kapitel ${CUR.id} abgeschlossen!`;
+  document.getElementById('c-sub').textContent=`"${CUR.t}" – ${CUR.s}`;
+  document.getElementById('c-sc').textContent=sc;
+  document.getElementById('c-ok').textContent=ok;
+  document.getElementById('c-err').textContent=err;
+  document.getElementById('c-pct').textContent=pct+'%';
+  const msg=pct>=85?'MEGA! Du bist ein Deutsch-Champion! 🏆':
+             pct>=65?'Sehr gut! Weiter so! 💪':'Nicht aufgeben! Wiederholen hilft! 📚';
+  document.getElementById('c-msg').textContent=msg;
+  document.getElementById('c-fritz').textContent=pct>=85?'🦙🎊':'🦙';
+  const nb=document.getElementById('next-btn');
+  const nxt=CH.find(c=>c.id===CUR.id+1);
+  nb.textContent=nxt?`▶️ Kapitel ${nxt.id}: ${nxt.t}`:'🏠 Zur Karte';
+  show('complete');confetti(60);
+}
+
+/* ════════════════════════════════════════════════
+   EFFECTS
+   ════════════════════════════════════════════════ */
+function flashOK(){const e=document.getElementById('fl-ok');e.classList.add('on');setTimeout(()=>e.classList.remove('on'),380);}
+function flashErr(){
+  const e=document.getElementById('fl-err');e.classList.add('on');
+  document.getElementById('app').classList.add('shake');
+  setTimeout(()=>{e.classList.remove('on');document.getElementById('app').classList.remove('shake');},400);
+}
+
+function confetti(n=30){
+  const colors=['#ff6b9d','#ffd700','#7c3aed','#22c55e','#3b82f6','#f97316','#ec4899','#10b981'];
+  for(let i=0;i<n;i++){
+    const c=document.createElement('div');c.className='cf';
+    c.style.cssText=`left:${Math.random()*100}vw;background:${colors[0|Math.random()*colors.length]};
+    width:${6+Math.random()*9}px;height:${6+Math.random()*9}px;
+    border-radius:${Math.random()>.5?'50%':'3px'};
+    --d:${1.4+Math.random()*1.6}s;--dl:${Math.random()*.5}s;transform:rotate(${Math.random()*360}deg)`;
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),2800);
+  }
+}
+
+function scorePopup(){
+  const p=document.createElement('div');p.className='spop';
+  p.textContent='+10 ⭐';
+  p.style.cssText=`left:${43+Math.random()*14}%;top:48%`;
+  document.body.appendChild(p);
+  setTimeout(()=>p.remove(),1200);
+}
+
+function showLvUp(lv){
+  const b=document.getElementById('lv-banner');
+  document.getElementById('lv-banner-sub').textContent=`Level ${lv} erreicht! 🎉`;
+  b.classList.remove('show');void b.offsetWidth;b.classList.add('show');
+  setTimeout(()=>b.classList.remove('show'),2400);
+  showToast(`🔰 LEVEL ${lv}! Aufgestiegen!`,'#7c3aed');
+}
+
+let toastT;
+function showToast(msg,bg='#7c3aed'){
+  let t=document.querySelector('.toast');
+  if(!t){t=document.createElement('div');t.className='toast';document.body.appendChild(t);}
+  t.style.background=bg;t.textContent=msg;t.classList.add('show');
+  if(toastT)clearTimeout(toastT);
+  toastT=setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+/* ════════════════════════════════════════════════
+   START
+   ════════════════════════════════════════════════ */
+window.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>
